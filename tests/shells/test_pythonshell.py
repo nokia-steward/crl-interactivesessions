@@ -2,7 +2,9 @@ import mock
 import pytest
 from crl.interactivesessions.shells.pythonshellbase import UnexpectedOutputInPython
 from crl.interactivesessions.shells.pythonshell import PythonShell
-from crl.interactivesessions.shells.rawpythonshell import RawPythonShell
+from crl.interactivesessions.shells.rawpythonshell import (
+    RawPythonShell,
+    DEFAULT_START_CMD)
 from . mock_shell import MockPythonShell, EchoMockShell
 
 
@@ -111,9 +113,10 @@ def test_tty_echo(anypythonshell):
 
 
 def test_get_start_cmd(anypythonshell):
-    expected_args = (
-        ' -u' if isinstance(anypythonshell, MockRawPythonShell) else '')
-    assert anypythonshell.get_start_cmd() == 'python' + expected_args
+    expected_cmd = (
+        DEFAULT_START_CMD
+        if isinstance(anypythonshell, MockRawPythonShell) else 'python')
+    assert anypythonshell.get_start_cmd() == expected_cmd
 
 
 def test_start_pythonshell(derivedmockpythonshell):
