@@ -6,6 +6,15 @@ from .shell import TimeoutError
 __copyright__ = 'Copyright (C) 2019, Nokia'
 
 
+# The standard interactive Python is not started with plain "python -u" as
+# Python 3.13 and newer then runs the new REPL (_pyrepl) in a terminal. It
+# redraws each typed character with cursor control codes, which breaks the
+# setup of the raw Python shell. The same classic console loop of the code
+# module works with all Python versions and does not load any line editor.
+DEFAULT_START_CMD = (
+    "python -u -c \"__import__('code').interact(banner='', local=globals())\"")
+
+
 class RawPythonShell(PythonShellBase):
 
     _setup_cmds_before_echo_off = [
@@ -21,7 +30,7 @@ class RawPythonShell(PythonShellBase):
         "'endofsetup'"]
     teardown_cmd = 'termios.tcsetattr(_fdin, termios.TCSADRAIN, _orig_inattrs)'
 
-    def __init__(self, start_cmd='python -u'):
+    def __init__(self, start_cmd=DEFAULT_START_CMD):
         super(RawPythonShell, self).__init__(start_cmd)
         self._orig_delaybeforesend = None
 

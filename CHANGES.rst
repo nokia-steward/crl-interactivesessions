@@ -3,6 +3,16 @@
 CHANGES
 =======
 
+1.4.0b8
+-------
+
+- Fix RawPythonShell and MsgPythonShell with Python 3.13 and newer. The new
+  interactive REPL (_pyrepl) redraws every typed character with cursor control
+  codes in a terminal, which broke the shell setup with the error
+  *Unexpected out=">>> i>>> im>>> imp..."*. The default start command is now
+  the classic console loop of the *code* module instead of the plain
+  *python -u*, and it is the same for all Python versions.
+
 1.4.0b7
 -------
 

@@ -1,4 +1,5 @@
 import logging
+import multiprocessing
 import os
 import sys
 from multiprocessing import Process
@@ -27,12 +28,21 @@ __copyright__ = 'Copyright (C) 2019, Nokia'
 
 
 def pytest_configure(config):  # pylint: disable=unused-argument
+    _use_fork_start_method()
     logging.basicConfig(
         format='%(processName)s %(asctime)s.%(msecs)03d %(levelname)s %(message)s',
         level=logging.DEBUG)
     # TODO: remove workaround for too verbose flakes after
     # https://github.com/tholo/pytest-flake8/issues/42 corrected
     logging.getLogger('flake8').setLevel(logging.WARN)
+
+
+def _use_fork_start_method():
+    # Python 3.14 changed the default start method on Linux to forkserver.
+    # The test servers are started from unpicklable fixture factories, which
+    # requires the fork start method.
+    if 'fork' in multiprocessing.get_all_start_methods():
+        multiprocessing.set_start_method('fork', force=True)
 
 
 @pytest.fixture(autouse=True)
